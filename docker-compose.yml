@@ -1,0 +1,40 @@
+# Local demonstration stack. Secrets come from .env (copy .env.example first).
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-netrivanta}
+      POSTGRES_USER: ${POSTGRES_USER:-netrivanta}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-netrivanta} -d ${POSTGRES_DB:-netrivanta}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    build: { context: ., dockerfile: docker/Dockerfile }
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+    depends_on:
+      db: { condition: service_healthy }
+    ports:
+      - "8000:8000"
+
+  monitor:
+    build: { context: ., dockerfile: docker/Dockerfile }
+    command: ["python", "manage.py", "run_monitor"]
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+    depends_on:
+      web: { condition: service_started }
+    restart: unless-stopped
+
+volumes:
+  pgdata:

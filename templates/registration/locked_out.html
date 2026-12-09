@@ -1,0 +1,7 @@
+{% extends "auth_base.html" %}
+{% block title %}Sign-in paused · NETRIVANTA{% endblock %}
+{% block form %}
+<h1>Sign-in paused</h1>
+<div class="alert alert-warning" role="alert">Too many failed attempts. Wait 15 minutes, then try again, or ask an administrator.</div>
+<p class="small"><a href="{% url 'login' %}">Back to sign in</a></p>
+{% endblock %}

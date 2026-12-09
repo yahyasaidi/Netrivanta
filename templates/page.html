@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ title }} · NETRIVANTA{% endblock %}
+{% block body_attrs %} data-role="{{ user.role }}" data-user-id="{{ user.pk }}" data-time-zone="{{ display_time_zone }}" data-object-id="{{ object_id|default_if_none:'' }}" data-simulation="{{ simulation_controls|yesno:'1,0' }}"{% endblock %}
+{% block body %}
+<a class="skip-link" href="#content">Skip to content</a>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{% url 'dashboard' %}">
+      <img src="{% static 'img/mark.svg' %}" alt="" width="28" height="28">
+      <span>NETRIVANTA</span>
+    </a>
+    <nav aria-label="Main">
+      <p class="nav-group">Operations</p>
+      <a href="{% url 'dashboard' %}" {% if nav == "dashboard" %}aria-current="page"{% endif %}>Dashboard</a>
+      <a href="{% url 'monitoring' %}" {% if nav == "monitoring" %}aria-current="page"{% endif %}>Monitoring</a>
+      <a href="{% url 'incidents' %}" {% if nav == "incidents" %}aria-current="page"{% endif %}>Incidents</a>
+      <a href="{% url 'maintenance' %}" {% if nav == "maintenance" %}aria-current="page"{% endif %}>Maintenance</a>
+      <a href="{% url 'interventions' %}" {% if nav == "interventions" %}aria-current="page"{% endif %}>Interventions</a>
+      <p class="nav-group">Infrastructure</p>
+      <a href="{% url 'devices' %}" {% if nav == "devices" %}aria-current="page"{% endif %}>Devices</a>
+      <a href="{% url 'sites' %}" {% if nav == "sites" %}aria-current="page"{% endif %}>Sites</a>
+      <p class="nav-group">Insight</p>
+      <a href="{% url 'reports' %}" {% if nav == "reports" %}aria-current="page"{% endif %}>Reports</a>
+      <a href="{% url 'notifications' %}" {% if nav == "notifications" %}aria-current="page"{% endif %}>Notifications <span class="count" id="unread-count" hidden></span></a>
+      {% if user.is_administrator %}
+      <p class="nav-group">Administration</p>
+      <a href="{% url 'users' %}" {% if nav == "users" %}aria-current="page"{% endif %}>Users</a>
+      <a href="{% url 'activity' %}" {% if nav == "activity" %}aria-current="page"{% endif %}>Activity log</a>
+      {% endif %}
+    </nav>
+    <div class="account">
+      <a href="{% url 'profile' %}" {% if nav == "profile" %}aria-current="page"{% endif %}>
+        <strong>{{ user.display_name }}</strong><small>{{ user.get_role_display }}</small>
+      </a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form>
+    </div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <button type="button" class="btn btn-sm btn-outline-secondary menu-toggle" id="menu-toggle" aria-controls="sidebar" aria-expanded="false">Menu</button>
+      {% if has_demo_data %}<p class="demo-flag">Demonstration data: monitoring marked “Simulated” is generated, not measured.</p>{% endif %}
+    </header>
+    <main id="content">
+      <div class="page-head">
+        <div><h1 id="page-title">{{ title }}</h1><p id="page-subtitle" class="subtitle"></p></div>
+        <div class="page-actions" id="page-actions"></div>
+      </div>
+      <div id="page-body"><p class="state">Loading…</p></div>
+      <noscript><p class="state">NETRIVANTA needs JavaScript to display data.</p></noscript>
+    </main>
+  </div>
+</div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<script src="{% static 'vendor/chart.umd.js' %}"></script>
+<script src="{% static 'js/core.js' %}"></script>
+<script src="{% static 'js/forms.js' %}"></script>
+<script src="{% static page_script %}"></script>
+{% endblock %}

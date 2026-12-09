@@ -1,0 +1,3401 @@
+openapi: 3.0.3
+info:
+  title: NETRIVANTA API
+  version: 1.0.0
+  description: Network infrastructure monitoring and maintenance.
+paths:
+  /api/v1/activity/:
+    get:
+      operationId: activity_list
+      parameters:
+      - in: query
+        name: action
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: target_type
+        schema:
+          type: string
+      tags:
+      - activity
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedActivityList'
+          description: ''
+  /api/v1/dashboard/charts/{name}/:
+    get:
+      operationId: dashboard_charts_retrieve
+      parameters:
+      - in: path
+        name: name
+        schema:
+          type: string
+        required: true
+      tags:
+      - dashboard
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/dashboard/summary/:
+    get:
+      operationId: dashboard_summary_retrieve
+      tags:
+      - dashboard
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/devices/:
+    get:
+      operationId: devices_list
+      description: History must survive, so records are never deleted through the
+        API.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - devices
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDeviceList'
+          description: ''
+    post:
+      operationId: devices_create
+      description: History must survive, so records are never deleted through the
+        API.
+      tags:
+      - devices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Device'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+          description: ''
+  /api/v1/devices/{id}/:
+    get:
+      operationId: devices_retrieve
+      description: History must survive, so records are never deleted through the
+        API.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - devices
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+          description: ''
+    put:
+      operationId: devices_update
+      description: History must survive, so records are never deleted through the
+        API.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - devices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Device'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+          description: ''
+    patch:
+      operationId: devices_partial_update
+      description: History must survive, so records are never deleted through the
+        API.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - devices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDevice'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+          description: ''
+  /api/v1/devices/{id}/deactivate/:
+    post:
+      operationId: devices_deactivate_create
+      description: History must survive, so records are never deleted through the
+        API.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - devices
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+          description: ''
+  /api/v1/devices/{id}/history/:
+    get:
+      operationId: devices_history_retrieve
+      description: One time-ordered list of everything that happened to a device.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - devices
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+          description: ''
+  /api/v1/devices/{id}/monitoring/availability/:
+    get:
+      operationId: devices_monitoring_availability_retrieve
+      description: Current period against the previous one, with a daily series.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - devices
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/devices/{id}/monitoring/config/:
+    get:
+      operationId: devices_monitoring_config_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - devices
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Config'
+          description: ''
+    patch:
+      operationId: devices_monitoring_config_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - devices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedConfig'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Config'
+          description: ''
+  /api/v1/devices/{id}/monitoring/events/:
+    get:
+      operationId: devices_monitoring_events_list
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - devices
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEventList'
+          description: ''
+  /api/v1/devices/{id}/monitoring/records/:
+    get:
+      operationId: devices_monitoring_records_list
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - devices
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRecordList'
+          description: ''
+  /api/v1/devices/{id}/reactivate/:
+    post:
+      operationId: devices_reactivate_create
+      description: History must survive, so records are never deleted through the
+        API.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - devices
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+          description: ''
+  /api/v1/devices/{id}/simulate/:
+    post:
+      operationId: devices_simulate_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - devices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Simulate'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/incidents/:
+    get:
+      operationId: incidents_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - incidents
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedIncidentList'
+          description: ''
+    post:
+      operationId: incidents_create
+      tags:
+      - incidents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Incident'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Incident'
+          description: ''
+  /api/v1/incidents/{id}/:
+    get:
+      operationId: incidents_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - incidents
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentDetail'
+          description: ''
+    put:
+      operationId: incidents_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - incidents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IncidentDetail'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentDetail'
+          description: ''
+    patch:
+      operationId: incidents_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - incidents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedIncidentDetail'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentDetail'
+          description: ''
+  /api/v1/incidents/{id}/assign/:
+    post:
+      operationId: incidents_assign_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - incidents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Assign'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentDetail'
+          description: ''
+  /api/v1/incidents/{id}/notes/:
+    post:
+      operationId: incidents_notes_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - incidents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Note'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Note'
+          description: ''
+  /api/v1/incidents/{id}/transition/:
+    post:
+      operationId: incidents_transition_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - incidents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Transition'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentDetail'
+          description: ''
+  /api/v1/interventions/:
+    get:
+      operationId: interventions_list
+      description: History must survive, so records are never deleted through the
+        API.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - interventions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedInterventionList'
+          description: ''
+    post:
+      operationId: interventions_create
+      description: History must survive, so records are never deleted through the
+        API.
+      tags:
+      - interventions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Intervention'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Intervention'
+          description: ''
+  /api/v1/interventions/{id}/:
+    get:
+      operationId: interventions_retrieve
+      description: History must survive, so records are never deleted through the
+        API.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - interventions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Intervention'
+          description: ''
+    put:
+      operationId: interventions_update
+      description: History must survive, so records are never deleted through the
+        API.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - interventions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Intervention'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Intervention'
+          description: ''
+    patch:
+      operationId: interventions_partial_update
+      description: History must survive, so records are never deleted through the
+        API.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - interventions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedIntervention'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Intervention'
+          description: ''
+  /api/v1/maintenance/:
+    get:
+      operationId: maintenance_list
+      description: History must survive, so records are never deleted through the
+        API.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - maintenance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMaintenanceList'
+          description: ''
+    post:
+      operationId: maintenance_create
+      description: History must survive, so records are never deleted through the
+        API.
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Maintenance'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Maintenance'
+          description: ''
+  /api/v1/maintenance/{id}/:
+    get:
+      operationId: maintenance_retrieve
+      description: History must survive, so records are never deleted through the
+        API.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - maintenance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Maintenance'
+          description: ''
+    put:
+      operationId: maintenance_update
+      description: History must survive, so records are never deleted through the
+        API.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Maintenance'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Maintenance'
+          description: ''
+    patch:
+      operationId: maintenance_partial_update
+      description: History must survive, so records are never deleted through the
+        API.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMaintenance'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Maintenance'
+          description: ''
+  /api/v1/maintenance/{id}/transition/:
+    post:
+      operationId: maintenance_transition_create
+      description: History must survive, so records are never deleted through the
+        API.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaintenanceTransition'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Maintenance'
+          description: ''
+  /api/v1/me/:
+    get:
+      operationId: me_retrieve
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+    patch:
+      operationId: me_partial_update
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfile'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+  /api/v1/me/password/:
+    post:
+      operationId: me_password_create
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/notifications/:
+    get:
+      operationId: notifications_list
+      parameters:
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - device_alert
+          - incident_assigned
+          - incident_critical
+          - incident_status
+          - maintenance_assigned
+          - maintenance_upcoming
+        description: |-
+          * `incident_assigned` - Incident assigned
+          * `incident_critical` - Critical incident
+          * `incident_status` - Incident update
+          * `maintenance_assigned` - Maintenance assigned
+          * `maintenance_upcoming` - Upcoming maintenance
+          * `device_alert` - Device alert
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: unread
+        schema:
+          type: boolean
+      tags:
+      - notifications
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNotificationList'
+          description: ''
+  /api/v1/notifications/{id}/read/:
+    post:
+      operationId: notifications_read_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this notification.
+        required: true
+      tags:
+      - notifications
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/notifications/read-all/:
+    post:
+      operationId: notifications_read_all_create
+      tags:
+      - notifications
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/notifications/unread-count/:
+    get:
+      operationId: notifications_unread_count_retrieve
+      tags:
+      - notifications
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/reports/{report_type}/:
+    get:
+      operationId: reports_retrieve
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: export
+        schema:
+          type: string
+          enum:
+          - csv
+      - in: path
+        name: report_type
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: site
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: source
+        schema:
+          enum:
+          - simulated
+          - snmp
+          type: string
+          minLength: 1
+        description: |-
+          * `simulated` - Simulated
+          * `snmp` - SNMP
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - reports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/sites/:
+    get:
+      operationId: sites_list
+      description: History must survive, so records are never deleted through the
+        API.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - sites
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSiteList'
+          description: ''
+    post:
+      operationId: sites_create
+      description: History must survive, so records are never deleted through the
+        API.
+      tags:
+      - sites
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Site'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Site'
+          description: ''
+  /api/v1/sites/{id}/:
+    get:
+      operationId: sites_retrieve
+      description: History must survive, so records are never deleted through the
+        API.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - sites
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Site'
+          description: ''
+    put:
+      operationId: sites_update
+      description: History must survive, so records are never deleted through the
+        API.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - sites
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Site'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Site'
+          description: ''
+    patch:
+      operationId: sites_partial_update
+      description: History must survive, so records are never deleted through the
+        API.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - sites
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSite'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Site'
+          description: ''
+  /api/v1/sites/{id}/archive/:
+    post:
+      operationId: sites_archive_create
+      description: History must survive, so records are never deleted through the
+        API.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - sites
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Site'
+          description: ''
+  /api/v1/sites/{id}/transfer-devices/:
+    post:
+      operationId: sites_transfer_devices_create
+      description: History must survive, so records are never deleted through the
+        API.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - sites
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Transfer'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Site'
+          description: ''
+  /api/v1/technicians/:
+    get:
+      operationId: technicians_list
+      description: Active technicians, for assignment lists. Available to administrators
+        and supervisors.
+      tags:
+      - technicians
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserSummary'
+          description: ''
+  /api/v1/users/:
+    get:
+      operationId: users_list
+      parameters:
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: role
+        schema:
+          type: string
+          enum:
+          - administrator
+          - supervisor
+          - technician
+        description: |-
+          * `administrator` - Administrator
+          * `supervisor` - Supervisor
+          * `technician` - Network technician
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - users
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUserList'
+          description: ''
+    post:
+      operationId: users_create
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/users/{id}/:
+    get:
+      operationId: users_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - users
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    put:
+      operationId: users_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: users_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/users/{id}/activate/:
+    post:
+      operationId: users_activate_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - users
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/users/{id}/deactivate/:
+    post:
+      operationId: users_deactivate_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - users
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+components:
+  schemas:
+    Activity:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        actor_name:
+          type: string
+          readOnly: true
+        action:
+          type: string
+          maxLength: 60
+        target_type:
+          type: string
+          maxLength: 40
+        target_id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          nullable: true
+        description:
+          type: string
+          maxLength: 300
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - actor_name
+      - created_at
+      - description
+      - id
+    Assign:
+      type: object
+      properties:
+        technician:
+          type: integer
+          nullable: true
+      required:
+      - technician
+    CategoryEnum:
+      enum:
+      - router
+      - switch
+      - server
+      - access_point
+      - firewall
+      - other
+      type: string
+      description: |-
+        * `router` - Router
+        * `switch` - Switch
+        * `server` - Server
+        * `access_point` - Access point
+        * `firewall` - Firewall
+        * `other` - Other equipment
+    Config:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        provider:
+          $ref: '#/components/schemas/ProviderEnum'
+        scenario:
+          allOf:
+          - $ref: '#/components/schemas/ScenarioEnum'
+          readOnly: true
+        snmp_credential:
+          oneOf:
+          - type: string
+            pattern: ^[A-Z][A-Z0-9_]{0,39}$
+            maxLength: 40
+          - type: string
+            maxLength: 0
+        interval_seconds:
+          type: integer
+          maximum: 86400
+          minimum: 30
+        failure_threshold:
+          type: integer
+          maximum: 20
+          minimum: 1
+        recovery_threshold:
+          type: integer
+          maximum: 20
+          minimum: 1
+        latency_warning_ms:
+          type: integer
+          maximum: 2147483647
+          minimum: 1
+        loss_warning_pct:
+          type: integer
+          maximum: 100
+          minimum: 0
+        auto_incident:
+          type: boolean
+        consecutive_failures:
+          type: integer
+          readOnly: true
+        last_check_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        next_check_at:
+          type: string
+          format: date-time
+          readOnly: true
+        last_error:
+          type: string
+          readOnly: true
+      required:
+      - consecutive_failures
+      - last_check_at
+      - last_error
+      - next_check_at
+      - scenario
+    CriticalityEnum:
+      enum:
+      - low
+      - medium
+      - high
+      - critical
+      type: string
+      description: |-
+        * `low` - Low
+        * `medium` - Medium
+        * `high` - High
+        * `critical` - Critical
+    Device:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        asset_reference:
+          type: string
+          maxLength: 40
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        category_label:
+          type: string
+          readOnly: true
+        management_ip:
+          type: string
+        manufacturer:
+          type: string
+          maxLength: 80
+        model:
+          type: string
+          maxLength: 80
+        serial_number:
+          type: string
+          maxLength: 80
+        site:
+          type: integer
+        site_name:
+          type: string
+          readOnly: true
+        physical_location:
+          type: string
+          maxLength: 160
+        installation_date:
+          type: string
+          format: date
+          nullable: true
+        description:
+          type: string
+        assigned_technician:
+          type: integer
+          nullable: true
+        assigned_technician_name:
+          type: string
+          nullable: true
+          readOnly: true
+        criticality:
+          $ref: '#/components/schemas/CriticalityEnum'
+        status:
+          type: string
+          readOnly: true
+        last_success_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        provider:
+          type: string
+          nullable: true
+          readOnly: true
+        monitoring_enabled:
+          type: boolean
+          readOnly: true
+        is_active:
+          type: boolean
+          readOnly: true
+        deactivated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - asset_reference
+      - assigned_technician_name
+      - category
+      - category_label
+      - created_at
+      - deactivated_at
+      - id
+      - is_active
+      - last_success_at
+      - management_ip
+      - monitoring_enabled
+      - name
+      - provider
+      - site
+      - site_name
+      - status
+      - updated_at
+    Event:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        occurred_at:
+          type: string
+          format: date-time
+        kind:
+          $ref: '#/components/schemas/EventKindEnum'
+        kind_label:
+          type: string
+          readOnly: true
+        source:
+          $ref: '#/components/schemas/Source9ffEnum'
+        detail:
+          type: string
+          maxLength: 250
+        incident:
+          type: integer
+          nullable: true
+        incident_reference:
+          type: string
+          readOnly: true
+      required:
+      - id
+      - incident_reference
+      - kind
+      - kind_label
+      - source
+    EventKindEnum:
+      enum:
+      - offline
+      - recovered
+      - degraded
+      - suppressed
+      type: string
+      description: |-
+        * `offline` - Went offline
+        * `recovered` - Recovered
+        * `degraded` - Performance degraded
+        * `suppressed` - Offline during maintenance
+    Incident:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        reference:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          maxLength: 160
+        description:
+          type: string
+        device:
+          type: integer
+        device_name:
+          type: string
+          readOnly: true
+        site:
+          type: integer
+          readOnly: true
+        site_name:
+          type: string
+          readOnly: true
+        severity:
+          $ref: '#/components/schemas/SeverityEnum'
+        severity_label:
+          type: string
+          readOnly: true
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        status:
+          allOf:
+          - $ref: '#/components/schemas/Status733Enum'
+          readOnly: true
+        status_label:
+          type: string
+          readOnly: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/Source2c0Enum'
+          readOnly: true
+        reported_by_name:
+          type: string
+          readOnly: true
+        assigned_to:
+          type: integer
+          readOnly: true
+          nullable: true
+        assigned_to_name:
+          type: string
+          nullable: true
+          readOnly: true
+        resolution:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        resolved_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        closed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - assigned_to
+      - assigned_to_name
+      - closed_at
+      - created_at
+      - description
+      - device
+      - device_name
+      - id
+      - reference
+      - reported_by_name
+      - resolution
+      - resolved_at
+      - severity_label
+      - site
+      - site_name
+      - source
+      - status
+      - status_label
+      - title
+      - updated_at
+    IncidentDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        reference:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          maxLength: 160
+        description:
+          type: string
+        device:
+          type: integer
+        device_name:
+          type: string
+          readOnly: true
+        site:
+          type: integer
+          readOnly: true
+        site_name:
+          type: string
+          readOnly: true
+        severity:
+          $ref: '#/components/schemas/SeverityEnum'
+        severity_label:
+          type: string
+          readOnly: true
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        status:
+          allOf:
+          - $ref: '#/components/schemas/Status733Enum'
+          readOnly: true
+        status_label:
+          type: string
+          readOnly: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/Source2c0Enum'
+          readOnly: true
+        reported_by_name:
+          type: string
+          readOnly: true
+        assigned_to:
+          type: integer
+          readOnly: true
+          nullable: true
+        assigned_to_name:
+          type: string
+          nullable: true
+          readOnly: true
+        resolution:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        resolved_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        closed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        notes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Note'
+          readOnly: true
+        allowed_actions:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - allowed_actions
+      - assigned_to
+      - assigned_to_name
+      - closed_at
+      - created_at
+      - description
+      - device
+      - device_name
+      - id
+      - notes
+      - reference
+      - reported_by_name
+      - resolution
+      - resolved_at
+      - severity_label
+      - site
+      - site_name
+      - source
+      - status
+      - status_label
+      - title
+      - updated_at
+    Intervention:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        reference:
+          type: string
+          readOnly: true
+        technician:
+          type: integer
+        technician_name:
+          type: string
+          readOnly: true
+        device:
+          type: integer
+        device_name:
+          type: string
+          readOnly: true
+        incident:
+          type: integer
+          nullable: true
+        incident_reference:
+          type: string
+          readOnly: true
+        maintenance:
+          type: integer
+          nullable: true
+        maintenance_reference:
+          type: string
+          readOnly: true
+        performed_at:
+          type: string
+          format: date-time
+        problem:
+          type: string
+        diagnostics:
+          type: string
+        actions_performed:
+          type: string
+        outcome:
+          $ref: '#/components/schemas/InterventionOutcomeEnum'
+        outcome_label:
+          type: string
+          readOnly: true
+        notes:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - actions_performed
+      - created_at
+      - device
+      - device_name
+      - id
+      - incident_reference
+      - maintenance_reference
+      - outcome
+      - outcome_label
+      - performed_at
+      - problem
+      - reference
+      - technician_name
+      - updated_at
+    InterventionOutcomeEnum:
+      enum:
+      - resolved
+      - partial
+      - unresolved
+      - escalated
+      type: string
+      description: |-
+        * `resolved` - Problem resolved
+        * `partial` - Partially resolved
+        * `unresolved` - Not resolved
+        * `escalated` - Escalated
+    Maintenance:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        reference:
+          type: string
+          readOnly: true
+        device:
+          type: integer
+        device_name:
+          type: string
+          readOnly: true
+        site:
+          type: integer
+          readOnly: true
+        site_name:
+          type: string
+          readOnly: true
+        maintenance_type:
+          $ref: '#/components/schemas/MaintenanceTypeEnum'
+        type_label:
+          type: string
+          readOnly: true
+        description:
+          type: string
+        status:
+          allOf:
+          - $ref: '#/components/schemas/MaintenanceStatusEnum'
+          readOnly: true
+        status_label:
+          type: string
+          readOnly: true
+        scheduled_for:
+          type: string
+          format: date-time
+          nullable: true
+        estimated_minutes:
+          type: integer
+          maximum: 10080
+          minimum: 5
+        assigned_to:
+          type: integer
+          nullable: true
+        assigned_to_name:
+          type: string
+          nullable: true
+          readOnly: true
+        started_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        work_performed:
+          type: string
+          readOnly: true
+        notes:
+          type: string
+        is_overdue:
+          type: boolean
+          readOnly: true
+        allowed_actions:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - allowed_actions
+      - assigned_to_name
+      - completed_at
+      - created_at
+      - description
+      - device
+      - device_name
+      - id
+      - is_overdue
+      - maintenance_type
+      - reference
+      - site
+      - site_name
+      - started_at
+      - status
+      - status_label
+      - type_label
+      - updated_at
+      - work_performed
+    MaintenanceStatusEnum:
+      enum:
+      - planned
+      - scheduled
+      - in_progress
+      - completed
+      - cancelled
+      type: string
+      description: |-
+        * `planned` - Planned
+        * `scheduled` - Scheduled
+        * `in_progress` - In progress
+        * `completed` - Completed
+        * `cancelled` - Cancelled
+    MaintenanceTransition:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/MaintenanceTransitionActionEnum'
+        work_performed:
+          type: string
+          default: ''
+      required:
+      - action
+    MaintenanceTransitionActionEnum:
+      enum:
+      - start
+      - complete
+      - cancel
+      type: string
+      description: |-
+        * `start` - start
+        * `complete` - complete
+        * `cancel` - cancel
+    MaintenanceTypeEnum:
+      enum:
+      - preventive
+      - corrective
+      type: string
+      description: |-
+        * `preventive` - Preventive
+        * `corrective` - Corrective
+    Note:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/NoteKindEnum'
+          readOnly: true
+        body:
+          type: string
+        author_name:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - author_name
+      - body
+      - created_at
+      - id
+      - kind
+    NoteKindEnum:
+      enum:
+      - note
+      - system
+      type: string
+      description: |-
+        * `note` - Investigation note
+        * `system` - Timeline entry
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/NotificationKindEnum'
+        kind_label:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        link:
+          type: string
+          maxLength: 200
+        created_at:
+          type: string
+          format: date-time
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - id
+      - kind
+      - kind_label
+      - title
+    NotificationKindEnum:
+      enum:
+      - incident_assigned
+      - incident_critical
+      - incident_status
+      - maintenance_assigned
+      - maintenance_upcoming
+      - device_alert
+      type: string
+      description: |-
+        * `incident_assigned` - Incident assigned
+        * `incident_critical` - Critical incident
+        * `incident_status` - Incident update
+        * `maintenance_assigned` - Maintenance assigned
+        * `maintenance_upcoming` - Upcoming maintenance
+        * `device_alert` - Device alert
+    PaginatedActivityList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Activity'
+    PaginatedDeviceList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Device'
+    PaginatedEventList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+    PaginatedIncidentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Incident'
+    PaginatedInterventionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Intervention'
+    PaginatedMaintenanceList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Maintenance'
+    PaginatedNotificationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+    PaginatedRecordList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Record'
+    PaginatedSiteList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Site'
+    PaginatedUserList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+    PasswordChange:
+      type: object
+      properties:
+        current_password:
+          type: string
+        new_password:
+          type: string
+      required:
+      - current_password
+      - new_password
+    PatchedConfig:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        provider:
+          $ref: '#/components/schemas/ProviderEnum'
+        scenario:
+          allOf:
+          - $ref: '#/components/schemas/ScenarioEnum'
+          readOnly: true
+        snmp_credential:
+          oneOf:
+          - type: string
+            pattern: ^[A-Z][A-Z0-9_]{0,39}$
+            maxLength: 40
+          - type: string
+            maxLength: 0
+        interval_seconds:
+          type: integer
+          maximum: 86400
+          minimum: 30
+        failure_threshold:
+          type: integer
+          maximum: 20
+          minimum: 1
+        recovery_threshold:
+          type: integer
+          maximum: 20
+          minimum: 1
+        latency_warning_ms:
+          type: integer
+          maximum: 2147483647
+          minimum: 1
+        loss_warning_pct:
+          type: integer
+          maximum: 100
+          minimum: 0
+        auto_incident:
+          type: boolean
+        consecutive_failures:
+          type: integer
+          readOnly: true
+        last_check_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        next_check_at:
+          type: string
+          format: date-time
+          readOnly: true
+        last_error:
+          type: string
+          readOnly: true
+    PatchedDevice:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        asset_reference:
+          type: string
+          maxLength: 40
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        category_label:
+          type: string
+          readOnly: true
+        management_ip:
+          type: string
+        manufacturer:
+          type: string
+          maxLength: 80
+        model:
+          type: string
+          maxLength: 80
+        serial_number:
+          type: string
+          maxLength: 80
+        site:
+          type: integer
+        site_name:
+          type: string
+          readOnly: true
+        physical_location:
+          type: string
+          maxLength: 160
+        installation_date:
+          type: string
+          format: date
+          nullable: true
+        description:
+          type: string
+        assigned_technician:
+          type: integer
+          nullable: true
+        assigned_technician_name:
+          type: string
+          nullable: true
+          readOnly: true
+        criticality:
+          $ref: '#/components/schemas/CriticalityEnum'
+        status:
+          type: string
+          readOnly: true
+        last_success_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        provider:
+          type: string
+          nullable: true
+          readOnly: true
+        monitoring_enabled:
+          type: boolean
+          readOnly: true
+        is_active:
+          type: boolean
+          readOnly: true
+        deactivated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedIncidentDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        reference:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          maxLength: 160
+        description:
+          type: string
+        device:
+          type: integer
+        device_name:
+          type: string
+          readOnly: true
+        site:
+          type: integer
+          readOnly: true
+        site_name:
+          type: string
+          readOnly: true
+        severity:
+          $ref: '#/components/schemas/SeverityEnum'
+        severity_label:
+          type: string
+          readOnly: true
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        status:
+          allOf:
+          - $ref: '#/components/schemas/Status733Enum'
+          readOnly: true
+        status_label:
+          type: string
+          readOnly: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/Source2c0Enum'
+          readOnly: true
+        reported_by_name:
+          type: string
+          readOnly: true
+        assigned_to:
+          type: integer
+          readOnly: true
+          nullable: true
+        assigned_to_name:
+          type: string
+          nullable: true
+          readOnly: true
+        resolution:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        resolved_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        closed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        notes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Note'
+          readOnly: true
+        allowed_actions:
+          type: array
+          items:
+            type: string
+          readOnly: true
+    PatchedIntervention:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        reference:
+          type: string
+          readOnly: true
+        technician:
+          type: integer
+        technician_name:
+          type: string
+          readOnly: true
+        device:
+          type: integer
+        device_name:
+          type: string
+          readOnly: true
+        incident:
+          type: integer
+          nullable: true
+        incident_reference:
+          type: string
+          readOnly: true
+        maintenance:
+          type: integer
+          nullable: true
+        maintenance_reference:
+          type: string
+          readOnly: true
+        performed_at:
+          type: string
+          format: date-time
+        problem:
+          type: string
+        diagnostics:
+          type: string
+        actions_performed:
+          type: string
+        outcome:
+          $ref: '#/components/schemas/InterventionOutcomeEnum'
+        outcome_label:
+          type: string
+          readOnly: true
+        notes:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedMaintenance:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        reference:
+          type: string
+          readOnly: true
+        device:
+          type: integer
+        device_name:
+          type: string
+          readOnly: true
+        site:
+          type: integer
+          readOnly: true
+        site_name:
+          type: string
+          readOnly: true
+        maintenance_type:
+          $ref: '#/components/schemas/MaintenanceTypeEnum'
+        type_label:
+          type: string
+          readOnly: true
+        description:
+          type: string
+        status:
+          allOf:
+          - $ref: '#/components/schemas/MaintenanceStatusEnum'
+          readOnly: true
+        status_label:
+          type: string
+          readOnly: true
+        scheduled_for:
+          type: string
+          format: date-time
+          nullable: true
+        estimated_minutes:
+          type: integer
+          maximum: 10080
+          minimum: 5
+        assigned_to:
+          type: integer
+          nullable: true
+        assigned_to_name:
+          type: string
+          nullable: true
+          readOnly: true
+        started_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        work_performed:
+          type: string
+          readOnly: true
+        notes:
+          type: string
+        is_overdue:
+          type: boolean
+          readOnly: true
+        allowed_actions:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        display_name:
+          type: string
+          readOnly: true
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          maxLength: 30
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+    PatchedSite:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        reference:
+          type: string
+          maxLength: 30
+        address:
+          type: string
+          maxLength: 250
+        description:
+          type: string
+        responsible_technician:
+          type: integer
+          nullable: true
+        responsible_technician_name:
+          type: string
+          nullable: true
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/SiteStatusEnum'
+          readOnly: true
+        device_count:
+          type: integer
+          readOnly: true
+          default: 0
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedUser:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        display_name:
+          type: string
+          readOnly: true
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          maxLength: 30
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        is_active:
+          type: boolean
+          readOnly: true
+          title: Active
+          description: Designates whether this user should be treated as active. Unselect
+            this instead of deleting accounts.
+        last_login:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+        password:
+          type: string
+          writeOnly: true
+    PriorityEnum:
+      enum:
+      - low
+      - medium
+      - high
+      - urgent
+      type: string
+      description: |-
+        * `low` - Low
+        * `medium` - Medium
+        * `high` - High
+        * `urgent` - Urgent
+    Profile:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        display_name:
+          type: string
+          readOnly: true
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          maxLength: 30
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+      required:
+      - display_name
+      - id
+      - role
+      - username
+    ProviderEnum:
+      enum:
+      - simulated
+      - snmp
+      type: string
+      description: |-
+        * `simulated` - Simulated
+        * `snmp` - SNMP
+    Record:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        checked_at:
+          type: string
+          format: date-time
+        source:
+          $ref: '#/components/schemas/Source9ffEnum'
+        outcome:
+          $ref: '#/components/schemas/RecordOutcomeEnum'
+        response_time_ms:
+          type: number
+          format: double
+          nullable: true
+        packet_loss_pct:
+          type: number
+          format: double
+          nullable: true
+        error:
+          type: string
+          maxLength: 250
+      required:
+      - id
+      - outcome
+      - source
+    RecordOutcomeEnum:
+      enum:
+      - success
+      - failure
+      - error
+      type: string
+      description: |-
+        * `success` - Success
+        * `failure` - No response
+        * `error` - Check error
+    RoleEnum:
+      enum:
+      - administrator
+      - supervisor
+      - technician
+      type: string
+      description: |-
+        * `administrator` - Administrator
+        * `supervisor` - Supervisor
+        * `technician` - Network technician
+    ScenarioEnum:
+      enum:
+      - stable
+      - down
+      - recovering
+      - slow
+      - intermittent
+      type: string
+      description: |-
+        * `stable` - Stable
+        * `down` - Down
+        * `recovering` - Recovering
+        * `slow` - Slow response
+        * `intermittent` - Intermittent
+    SeverityEnum:
+      enum:
+      - low
+      - medium
+      - high
+      - critical
+      type: string
+      description: |-
+        * `low` - Low
+        * `medium` - Medium
+        * `high` - High
+        * `critical` - Critical
+    Simulate:
+      type: object
+      properties:
+        scenario:
+          $ref: '#/components/schemas/ScenarioEnum'
+        run_checks:
+          type: integer
+          maximum: 10
+          minimum: 0
+          default: 0
+      required:
+      - scenario
+    Site:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        reference:
+          type: string
+          maxLength: 30
+        address:
+          type: string
+          maxLength: 250
+        description:
+          type: string
+        responsible_technician:
+          type: integer
+          nullable: true
+        responsible_technician_name:
+          type: string
+          nullable: true
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/SiteStatusEnum'
+          readOnly: true
+        device_count:
+          type: integer
+          readOnly: true
+          default: 0
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - device_count
+      - id
+      - name
+      - reference
+      - responsible_technician_name
+      - status
+      - updated_at
+    SiteStatusEnum:
+      enum:
+      - active
+      - archived
+      type: string
+      description: |-
+        * `active` - Active
+        * `archived` - Archived
+    Source2c0Enum:
+      enum:
+      - manual
+      - automatic
+      type: string
+      description: |-
+        * `manual` - Reported by a person
+        * `automatic` - Raised by monitoring
+    Source9ffEnum:
+      enum:
+      - simulated
+      - snmp
+      type: string
+      description: |-
+        * `simulated` - Simulated
+        * `snmp` - SNMP
+    Status733Enum:
+      enum:
+      - open
+      - assigned
+      - in_progress
+      - resolved
+      - closed
+      type: string
+      description: |-
+        * `open` - Open
+        * `assigned` - Assigned
+        * `in_progress` - In progress
+        * `resolved` - Resolved
+        * `closed` - Closed
+    Transfer:
+      type: object
+      properties:
+        target_site:
+          type: integer
+      required:
+      - target_site
+    Transition:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/TransitionActionEnum'
+        resolution:
+          type: string
+          default: ''
+      required:
+      - action
+    TransitionActionEnum:
+      enum:
+      - start
+      - resolve
+      - reopen
+      - close
+      type: string
+      description: |-
+        * `start` - start
+        * `resolve` - resolve
+        * `reopen` - reopen
+        * `close` - close
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        display_name:
+          type: string
+          readOnly: true
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          maxLength: 30
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        is_active:
+          type: boolean
+          readOnly: true
+          title: Active
+          description: Designates whether this user should be treated as active. Unselect
+            this instead of deleting accounts.
+        last_login:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - date_joined
+      - display_name
+      - id
+      - is_active
+      - last_login
+      - username
+    UserSummary:
+      type: object
+      description: Minimal representation for drop-down lists.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        display_name:
+          type: string
+          readOnly: true
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+      required:
+      - display_name
+      - id
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
