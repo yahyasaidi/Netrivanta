@@ -9,7 +9,7 @@ conventions already in the codebase.
 Requirements: Python 3.12+, PostgreSQL 14+.
 
 ```bash
-git clone https://github.com/<your-username>/netrivanta.git
+git clone https://github.com/yahya-saidi/netrivanta.git
 cd netrivanta
 
 python -m venv .venv
